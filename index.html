@@ -1,0 +1,527 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>HelpCar 🚗 | Socorro automotivo</title>
+  
+  <!-- PWA Meta Tags -->
+  <meta name="theme-color" content="#0f172a">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="HelpCar">
+  <link rel="manifest" href="manifest.json">
+  
+  <!-- Ícones PWA (gerados via emojis/fallback, mas com paths reais para instalação) -->
+  <link rel="icon" type="image/png" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='45' fill='%2338bdf8'/%3E%3Ctext x='50' y='70' text-anchor='middle' font-size='50' fill='white'%3E🚗%3C/text%3E%3C/svg%3E">
+  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='45' fill='%2338bdf8'/%3E%3Ctext x='50' y='70' text-anchor='middle' font-size='50' fill='white'%3E🚗%3C/text%3E%3C/svg%3E">
+  
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Segoe UI', system-ui, -apple-system, 'Inter', 'Poppins', sans-serif;
+      background: linear-gradient(145deg, #0b1120 0%, #0f172a 100%);
+      color: #e2e8f0;
+      min-height: 100vh;
+      padding-bottom: 30px;
+    }
+
+    /* Header com efeito glass */
+    header {
+      background: rgba(30, 41, 59, 0.7);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid rgba(56, 189, 248, 0.3);
+      padding: 24px 20px;
+      text-align: center;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3);
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 2.2rem;
+      background: linear-gradient(135deg, #38bdf8, #818cf8);
+      background-clip: text;
+      -webkit-background-clip: text;
+      color: transparent;
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .sub {
+      color: #94a3b8;
+      font-size: 0.9rem;
+      margin-top: 8px;
+      letter-spacing: 0.5px;
+    }
+
+    .container {
+      max-width: 600px;
+      margin: 0 auto;
+      padding: 24px 20px;
+    }
+
+    /* Cards de serviços com glassmorphism */
+    .services-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin: 20px 0 24px 0;
+    }
+
+    .service-card {
+      background: rgba(30, 41, 59, 0.6);
+      backdrop-filter: blur(8px);
+      border: 1px solid rgba(56, 189, 248, 0.2);
+      border-radius: 24px;
+      padding: 16px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      cursor: pointer;
+      transition: all 0.25s ease;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+    }
+
+    .service-card:hover {
+      background: rgba(51, 65, 85, 0.9);
+      border-color: #38bdf8;
+      transform: translateY(-2px);
+      box-shadow: 0 12px 24px rgba(0, 0, 0, 0.3);
+    }
+
+    .service-info {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      font-weight: 600;
+      font-size: 1.1rem;
+    }
+
+    .service-emoji {
+      font-size: 1.8rem;
+    }
+
+    .service-price {
+      background: #22c55e20;
+      padding: 5px 12px;
+      border-radius: 40px;
+      color: #86efac;
+      font-weight: bold;
+      font-size: 0.9rem;
+      border: 1px solid #22c55e40;
+    }
+
+    /* Área de distância */
+    .distance-box {
+      background: rgba(15, 23, 42, 0.7);
+      backdrop-filter: blur(8px);
+      border-radius: 28px;
+      padding: 20px;
+      margin: 20px 0;
+      border: 1px solid #334155;
+    }
+
+    .distance-label {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-weight: 600;
+      margin-bottom: 12px;
+      font-size: 1.1rem;
+    }
+
+    input {
+      width: 100%;
+      padding: 14px 18px;
+      background: #0f172a;
+      border: 1.5px solid #334155;
+      border-radius: 40px;
+      font-size: 1rem;
+      color: white;
+      font-weight: 500;
+      transition: 0.2s;
+    }
+
+    input:focus {
+      outline: none;
+      border-color: #38bdf8;
+      box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.2);
+    }
+
+    /* Orçamento moderno */
+    .orcamento {
+      background: linear-gradient(135deg, #1e293b, #111827);
+      border-radius: 32px;
+      padding: 24px;
+      margin: 20px 0;
+      box-shadow: 0 20px 30px -12px rgba(0, 0, 0, 0.4);
+      border: 1px solid rgba(56, 189, 248, 0.3);
+    }
+
+    .budget-row {
+      display: flex;
+      justify-content: space-between;
+      padding: 12px 0;
+      border-bottom: 1px dashed #334155;
+      font-size: 1rem;
+    }
+
+    .budget-row:last-of-type {
+      border-bottom: none;
+    }
+
+    .total {
+      font-size: 1.7rem;
+      font-weight: 800;
+      color: #22c55e;
+      margin-top: 16px;
+      text-align: center;
+      background: #22c55e20;
+      border-radius: 60px;
+      padding: 12px;
+      letter-spacing: 1px;
+    }
+
+    .servico-nome {
+      color: #38bdf8;
+      font-weight: bold;
+    }
+
+    /* Botão WhatsApp */
+    .whatsapp-btn {
+      width: 100%;
+      background: linear-gradient(95deg, #25D366, #128C7E);
+      border: none;
+      padding: 16px;
+      font-size: 1.2rem;
+      font-weight: bold;
+      color: white;
+      border-radius: 60px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      cursor: pointer;
+      transition: 0.2s;
+      box-shadow: 0 8px 20px rgba(37, 211, 102, 0.3);
+      margin-top: 10px;
+    }
+
+    .whatsapp-btn:hover {
+      transform: scale(1.01);
+      filter: brightness(1.05);
+      box-shadow: 0 12px 24px rgba(37, 211, 102, 0.4);
+    }
+
+    /* badge de instalação PWA */
+    .install-badge {
+      text-align: center;
+      margin-top: 20px;
+      font-size: 0.75rem;
+      color: #5b6e8c;
+    }
+
+    footer {
+      text-align: center;
+      margin-top: 30px;
+      font-size: 0.75rem;
+      color: #475569;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .card-animated {
+      animation: fadeIn 0.3s ease-out;
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>🚗 HelpCar</h1>
+  <div class="sub">Socorro automotivo 24h • Atendimento rápido</div>
+</header>
+
+<div class="container">
+  <h2 style="margin-bottom: 8px; font-size: 1.4rem;">🔧 Escolha o serviço</h2>
+  <div class="services-grid" id="servicesGrid">
+    <!-- cards gerados dinamicamente para facilitar manutenção -->
+  </div>
+
+  <div class="distance-box">
+    <div class="distance-label">
+      <span>📍 Distância até você (KM)</span>
+      <span style="font-size: 22px;">📏</span>
+    </div>
+    <input type="number" id="km" value="4" step="0.5" min="0" oninput="calcular()">
+  </div>
+
+  <div class="orcamento">
+    <div class="budget-row">
+      <span>🛠️ Serviço:</span>
+      <span class="servico-nome" id="servico">—</span>
+    </div>
+    <div class="budget-row">
+      <span>💰 Valor do serviço:</span>
+      <span>R$ <span id="precoServico">0,00</span></span>
+    </div>
+    <div class="budget-row">
+      <span>🏁 Taxa base (deslocamento mínimo):</span>
+      <span>R$ 40,00</span>
+    </div>
+    <div class="budget-row">
+      <span>⛽ Deslocamento (R$ 2,50/KM):</span>
+      <span>R$ <span id="deslocamento">0,00</span></span>
+    </div>
+    <div class="total" id="total">
+      💵 TOTAL: R$ 0,00
+    </div>
+  </div>
+
+  <button class="whatsapp-btn" onclick="chamarWhatsApp()">
+    📲 Chamar no WhatsApp
+    <span style="font-size: 1.3rem;">→</span>
+  </button>
+  
+  <div class="install-badge" id="installGuide">
+    ⚡ Instale este app: <span id="installMsg">adicione à tela inicial</span>
+  </div>
+  <footer>
+    HelpCar • Atendimento humanizado • Chaveiro e mecânica
+  </footer>
+</div>
+
+<script>
+  // Lista de serviços (nome, preço, emoji)
+  const servicosList = [
+    { nome: "Bateria", preco: 80, emoji: "🔋" },
+    { nome: "Pneu", preco: 50, emoji: "🛞" },
+    { nome: "Carro não liga", preco: 60, emoji: "🚗" },
+    { nome: "Pane elétrica", preco: 70, emoji: "⚡" },
+    { nome: "Diagnóstico eletrônico", preco: 150, emoji: "💻🔧" }
+  ];
+
+  let servicoSelecionado = "";
+  let precoServicoAtual = 0;
+  const taxaBase = 40;
+
+  function renderCards() {
+    const grid = document.getElementById("servicesGrid");
+    grid.innerHTML = "";
+    servicosList.forEach(serv => {
+      const card = document.createElement("div");
+      card.className = "service-card card-animated";
+      card.onclick = () => selecionarServico(serv.nome, serv.preco);
+      card.innerHTML = `
+        <div class="service-info">
+          <span class="service-emoji">${serv.emoji}</span>
+          <span>${serv.nome}</span>
+        </div>
+        <div class="service-price">R$ ${serv.preco}</div>
+      `;
+      grid.appendChild(card);
+    });
+  }
+
+  function selecionarServico(nome, preco) {
+    servicoSelecionado = nome;
+    precoServicoAtual = preco;
+    document.getElementById("servico").innerText = nome;
+    document.getElementById("precoServico").innerText = preco.toFixed(2).replace('.', ',');
+    
+    // remove classe active de todos e adiciona efeito
+    document.querySelectorAll('.service-card').forEach(card => {
+      card.style.borderColor = "rgba(56, 189, 248, 0.2)";
+      card.style.background = "rgba(30, 41, 59, 0.6)";
+    });
+    event?.currentTarget?.style.setProperty('border-color', '#38bdf8', 'important');
+    if(event?.currentTarget) event.currentTarget.style.background = "rgba(51, 65, 85, 0.9)";
+    
+    calcular();
+  }
+
+  function calcular() {
+    let km = parseFloat(document.getElementById("km").value) || 0;
+    if (km < 0) km = 0;
+    const deslocamento = km * 2.5;
+    const total = deslocamento + taxaBase + precoServicoAtual;
+    
+    document.getElementById("deslocamento").innerText = deslocamento.toFixed(2).replace('.', ',');
+    document.getElementById("total").innerHTML = `💵 TOTAL: R$ ${total.toFixed(2).replace('.', ',')}`;
+  }
+
+  function chamarWhatsApp() {
+    if (!servicoSelecionado) {
+      alert("⚠️ Selecione um serviço antes de chamar!");
+      return;
+    }
+    let km = parseFloat(document.getElementById("km").value) || 0;
+    let deslocamento = km * 2.5;
+    let total = deslocamento + taxaBase + precoServicoAtual;
+    
+    let mensagem = `🔧 *HELPCAR - Solicitação de Socorro*\n\n` +
+                   `✅ Serviço: ${servicoSelecionado}\n` +
+                   `💰 Valor serviço: R$ ${precoServicoAtual.toFixed(2)}\n` +
+                   `🏁 Taxa base: R$ 40,00\n` +
+                   `📍 Distância: ${km} km\n` +
+                   `⛽ Deslocamento: R$ ${deslocamento.toFixed(2)}\n` +
+                   `📦 *TOTAL: R$ ${total.toFixed(2)}*\n\n` +
+                   `🚀 Aguardo o mecânico no local. Obrigado!`;
+    
+    let url = "https://wa.me/5521965597917?text=" + encodeURIComponent(mensagem);
+    window.open(url, "_blank");
+  }
+  
+  // Inicializar e definir serviço default (bateria)
+  function init() {
+    renderCards();
+    // define serviço padrão (bateria)
+    const servDefault = servicosList[0];
+    servicoSelecionado = servDefault.nome;
+    precoServicoAtual = servDefault.preco;
+    document.getElementById("servico").innerText = servDefault.nome;
+    document.getElementById("precoServico").innerText = servDefault.preco.toFixed(2).replace('.', ',');
+    calcular();
+    // destaca primeiro card visualmente
+    const firstCard = document.querySelector('.service-card');
+    if(firstCard) {
+      firstCard.style.borderColor = "#38bdf8";
+      firstCard.style.background = "rgba(51, 65, 85, 0.9)";
+    }
+  }
+  
+  init();
+</script>
+
+<script>
+  // SERVICE WORKER REGISTRATION PARA PWA (INSTALÁVEL)
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('/sw.js').then(reg => {
+        console.log('Service Worker registrado com sucesso:', reg.scope);
+      }).catch(err => {
+        console.log('Falha ao registrar Service Worker:', err);
+      });
+    });
+  }
+
+  // Exibir prompt de instalação PWA (opcional)
+  let deferredPrompt;
+  window.addEventListener('beforeinstallprompt', (e) => {
+    e.preventDefault();
+    deferredPrompt = e;
+    const installDiv = document.getElementById('installGuide');
+    if (installDiv) {
+      installDiv.innerHTML = `📱 <strong>Instalar HelpCar</strong> — <span style="color:#38bdf8;cursor:pointer;" id="pwaInstallBtn">Clique para instalar</span>`;
+      document.getElementById('pwaInstallBtn')?.addEventListener('click', async () => {
+        if (deferredPrompt) {
+          deferredPrompt.prompt();
+          const { outcome } = await deferredPrompt.userChoice;
+          if (outcome === 'accepted') console.log('Usuário aceitou instalação');
+          deferredPrompt = null;
+          installDiv.innerHTML = `✅ App instalado! Acesse pela tela inicial.`;
+        } else {
+          alert('Para instalar, use o menu do navegador: "Adicionar à tela inicial"');
+        }
+      });
+    }
+  });
+</script>
+
+<!-- ARQUIVOS PWA: manifest.json e sw.js (definidos inline via blob? melhor criar dinamicamente) -->
+<script>
+  // Gerar manifest.json dinamicamente para garantir funcionamento mesmo em hospedagem simples
+  (function generateManifest() {
+    const manifestObj = {
+      name: "HelpCar",
+      short_name: "HelpCar",
+      description: "Socorro automotivo rápido e transparente",
+      start_url: ".",
+      display: "standalone",
+      theme_color: "#0f172a",
+      background_color: "#0f172a",
+      icons: [
+        {
+          src: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='45' fill='%2338bdf8'/%3E%3Ctext x='50' y='70' text-anchor='middle' font-size='50' fill='white'%3E🚗%3C/text%3E%3C/svg%3E",
+          sizes: "any",
+          type: "image/svg+xml",
+          purpose: "any maskable"
+        }
+      ]
+    };
+    const manifestBlob = new Blob([JSON.stringify(manifestObj)], {type: 'application/json'});
+    const manifestURL = URL.createObjectURL(manifestBlob);
+    const manifestLink = document.querySelector('link[rel="manifest"]');
+    if (manifestLink) {
+      manifestLink.href = manifestURL;
+    } else {
+      const link = document.createElement('link');
+      link.rel = 'manifest';
+      link.href = manifestURL;
+      document.head.appendChild(link);
+    }
+  })();
+
+  // Service worker via Blob para que o PWA funcione em qualquer servidor local / arquivo
+  function registerDynamicSW() {
+    const swCode = `const CACHE_NAME = "helpcar-pwa-v1";
+const urlsToCache = [
+  ".",
+  "index.html",
+  "manifest.json"
+];
+
+self.addEventListener("install", event => {
+  event.waitUntil(
+    caches.open(CACHE_NAME).then(cache => cache.addAll(urlsToCache))
+  );
+  self.skipWaiting();
+});
+
+self.addEventListener("fetch", event => {
+  event.respondWith(
+    caches.match(event.request).then(response => response || fetch(event.request))
+  );
+});
+
+self.addEventListener("activate", event => {
+  event.waitUntil(
+    caches.keys().then(keys => Promise.all(
+      keys.map(key => {
+        if (key !== CACHE_NAME) return caches.delete(key);
+      })
+    ))
+  );
+  self.clients.claim();
+});`;
+    const swBlob = new Blob([swCode], {type: 'application/javascript'});
+    const swURL = URL.createObjectURL(swBlob);
+    navigator.serviceWorker.register(swURL).then(reg => {
+      console.log("SW dinâmico registrado", reg);
+    }).catch(err => console.error("SW error", err));
+  }
+  // Se não conseguir carregar "/sw.js", usa fallback dinâmico
+  if ('serviceWorker' in navigator) {
+    fetch('/sw.js').catch(() => {
+      // se não existe sw.js no servidor, cria dinâmico
+      registerDynamicSW();
+    });
+    // tentar também se o fetch der certo mas depois de um tempo
+    setTimeout(() => {
+      if (navigator.serviceWorker.controller === null) {
+        registerDynamicSW();
+      }
+    }, 1000);
+  }
+</script>
+</body>
+</html>
